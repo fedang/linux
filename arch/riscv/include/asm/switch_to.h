@@ -88,6 +88,16 @@ static inline void __switch_to_envcfg(struct task_struct *next)
 			:: "r" (next->thread.envcfg) : "memory");
 }
 
+static inline void __switch_to_memsign(struct task_struct *prev,
+                                       struct task_struct *next)
+{
+	prev->thread.memsign[0] = csr_read(CSR_MSIGN_KEY);
+	prev->thread.memsign[1] = csr_read(CSR_MSIGN_CFG);
+
+	csr_write(CSR_MSIGN_KEY, next->thread.memsign[0]);
+	csr_write(CSR_MSIGN_CFG, next->thread.memsign[1]);
+}
+
 extern struct task_struct *__switch_to(struct task_struct *,
 				       struct task_struct *);
 
@@ -122,6 +132,7 @@ do {							\
 	if (switch_to_should_flush_icache(__next))	\
 		local_flush_icache_all();		\
 	__switch_to_envcfg(__next);			\
+	__switch_to_memsign(__prev, __next);		\
 	((last) = __switch_to(__prev, __next));		\
 } while (0)
 

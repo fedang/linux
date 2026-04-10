@@ -453,6 +453,10 @@
 #define SEED_OPST_DEAD		_AC(0xC0000000, UL)
 #define SEED_ENTROPY_MASK	_AC(0xFFFF, UL)
 
+/* Memsign Extension */
+#define CSR_MSIGN_KEY       0x8c0
+#define CSR_MSIGN_CFG       0x8c1
+
 #ifdef CONFIG_RISCV_M_MODE
 # define CSR_STATUS	CSR_MSTATUS
 # define CSR_IE		CSR_MIE

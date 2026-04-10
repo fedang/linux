@@ -165,6 +165,21 @@ void start_thread(struct pt_regs *regs, unsigned long pc,
 #endif
 }
 
+static void memsign_off(struct task_struct *task)
+{
+	task->thread.memsign[0] = 0;
+	task->thread.memsign[1] = 0;
+
+	csr_write(CSR_MSIGN_KEY, task->thread.memsign[0]);
+	csr_write(CSR_MSIGN_CFG, task->thread.memsign[1]);
+}
+
+static void memsign_copy(struct task_struct *task)
+{
+	task->thread.memsign[0] = csr_read(CSR_MSIGN_KEY);
+	task->thread.memsign[1] = csr_read(CSR_MSIGN_CFG);
+}
+
 void flush_thread(void)
 {
 #ifdef CONFIG_FPU
@@ -188,6 +203,8 @@ void flush_thread(void)
 	if (riscv_has_extension_unlikely(RISCV_ISA_EXT_SUPM))
 		envcfg_update_bits(current, ENVCFG_PMM, ENVCFG_PMM_PMLEN_0);
 #endif
+
+	memsign_off(current);
 }
 
 void arch_release_task_struct(struct task_struct *tsk)
@@ -259,6 +276,7 @@ int copy_thread(struct task_struct *p, const struct kernel_clone_args *args)
 	if (has_vector() || has_xtheadvector())
 		riscv_v_thread_alloc(p);
 	p->thread.sp = (unsigned long)childregs; /* kernel sp */
+	memsign_copy(p);
 	return 0;
 }
 
